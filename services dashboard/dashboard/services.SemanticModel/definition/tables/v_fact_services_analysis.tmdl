@@ -1,0 +1,147 @@
+table v_fact_services_analysis
+	lineageTag: d9ad8aa4-6460-47d2-a7bf-25868bee33e4
+
+	column service_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6962009e-df5d-49c8-b674-34e30e3633b4
+		summarizeBy: none
+		sourceColumn: service_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column service_type_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a32ad589-f94f-427c-a431-18d2ab85a132
+		summarizeBy: none
+		sourceColumn: service_type_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column client_name
+		dataType: string
+		lineageTag: e7d55c73-3d99-4ae3-8f96-36f2d356d7ba
+		summarizeBy: none
+		sourceColumn: client_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column hours
+		dataType: int64
+		formatString: 0
+		lineageTag: 61a35e8f-a59a-422a-b4bc-4b5035347489
+		summarizeBy: none
+		sourceColumn: hours
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column service_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 09b15087-2ed8-49fa-bfe2-25bf7523c9d9
+		summarizeBy: none
+		sourceColumn: service_date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column service_time
+		dataType: dateTime
+		isHidden
+		formatString: Long Time
+		lineageTag: b4653950-01e6-45ed-a4d7-2a53090a570d
+		summarizeBy: none
+		sourceColumn: service_time
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column hourly_rate
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ec5d49e-b995-45e0-873f-0b781eb845ca
+		summarizeBy: none
+		sourceColumn: hourly_rate
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column total_revenue
+		dataType: int64
+		formatString: 0
+		lineageTag: a65b3dbf-84f2-4c1b-81a9-cc1e9d23ac72
+		summarizeBy: none
+		sourceColumn: total_revenue
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+	column department
+		dataType: string
+		lineageTag: 287bd75b-6ac0-45b5-b7f1-e00b0df0d091
+		summarizeBy: none
+		sourceColumn: department
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column service_description
+		dataType: string
+		lineageTag: 1aa10eb1-7ac8-4f99-98fa-1c23788326a0
+		summarizeBy: none
+		sourceColumn: service_description
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 52bd0458-d296-4f56-9020-39d4c65099fd
+		summarizeBy: none
+		sourceColumn: country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: a6e67863-255c-4f04-8566-c3297fd35f5a
+		summarizeBy: none
+		sourceColumn: region
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition v_fact_services_analysis = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Databases("(local)"),
+				    service = Source{[Name="service"]}[Data],
+				    dbo_v_fact_services_analysis = service{[Schema="dbo",Item="v_fact_services_analysis"]}[Data]
+				in
+				    dbo_v_fact_services_analysis
+
+	annotation PBI_ResultType = Table
+

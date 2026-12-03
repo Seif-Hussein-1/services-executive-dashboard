@@ -1,0 +1,46 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "134934a5727e1cc76957",
+  "displayName": "Details",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F7F5FF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "07dc64f1a5b1c117d496",
+      "target": "fb687d8a359b7408662b",
+      "type": "DataFilter"
+    },
+    {
+      "source": "fb687d8a359b7408662b",
+      "target": "07dc64f1a5b1c117d496",
+      "type": "NoFilter"
+    }
+  ]
+}

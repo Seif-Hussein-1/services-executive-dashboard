@@ -1,0 +1,103 @@
+table _Measures
+	lineageTag: 296dbb99-4b49-4f0d-8b2c-7b53e2bfd1c1
+
+	measure 'Total Revenue' = SUM(v_fact_services_analysis[total_revenue])
+		formatString: #,0
+		lineageTag: 2d48b81f-8882-4a04-9ce1-0c1ae88e716b
+
+	measure 'Total Hours' = SUM(v_fact_services_analysis[hours])
+		formatString: #,0
+		lineageTag: 209ae8ed-e4df-44b7-88b2-103233a9696a
+
+	measure 'Total Services' = DISTINCTCOUNT(v_fact_services_analysis[service_id])
+		formatString: #,0
+		lineageTag: 73c6ed81-3ee1-43ed-a7bc-5f4b49d863da
+
+	measure 'Active Clients' = DISTINCTCOUNT(v_fact_services_analysis[client_name])
+		formatString: #,0
+		lineageTag: a5937303-0f4d-47c7-be33-21e6457e2383
+
+	measure 'Avg Hourly Rate' = DIVIDE([Total Revenue], [Total Hours])
+		formatString: #,0.00
+		lineageTag: 0e5a5030-e898-46e7-89b8-62b0a868e197
+
+	measure 'Avg Revenue per Service' = DIVIDE([Total Revenue], [Total Services])
+		formatString: #,0.00
+		lineageTag: f3435a9d-fe11-45d7-b885-3046542d176d
+
+	measure 'Avg Hours per Service' = DIVIDE([Total Hours], [Total Services])
+		formatString: #,0.0
+		lineageTag: 09cf5955-60a7-463c-8ad7-e9e39c9b86bf
+
+	measure 'Revenue per Client' = DIVIDE([Total Revenue], [Active Clients])
+		formatString: #,0
+		lineageTag: c7bdeb27-8b7b-4c2d-bef2-39c26ba79045
+
+	measure 'Revenue LM' = CALCULATE([Total Revenue], DATEADD('Calendar'[Date], -1, MONTH))
+		formatString: #,0
+		lineageTag: a58ceecc-1400-4791-8429-ec29b682044b
+
+	measure 'Revenue MoM %' = IF(HASONEVALUE('Calendar'[Month Number]), DIVIDE([Total Revenue] - [Revenue LM], [Revenue LM]), BLANK())
+		formatString: 0.0%
+		lineageTag: 840b49c3-a6c3-4dda-8c0e-a11bd7cb14ec
+
+	measure 'Revenue LY' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Calendar'[Date]))
+		formatString: #,0
+		lineageTag: e93470f9-06d8-4d07-805e-e7bfc2f350fb
+
+	measure 'Revenue YoY %' = DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+		formatString: 0.0%
+		lineageTag: 123f4aa2-a1bf-46cb-b15b-219e1f87ce54
+
+	measure 'Revenue YTD' = TOTALYTD([Total Revenue], 'Calendar'[Date])
+		formatString: #,0
+		lineageTag: 28c85f53-c861-44cb-95ff-85b9d14de8ce
+
+	measure 'Revenue MoM Arrow' = IF(ISBLANK([Revenue MoM %]), "", IF([Revenue MoM %] > 0, "▲", IF([Revenue MoM %] < 0, "▼", "●")))
+		lineageTag: ac80bc48-19c7-4dfa-a7de-95e0fa819771
+
+	measure 'Revenue YoY Arrow' = IF(ISBLANK([Revenue YoY %]), "", IF([Revenue YoY %] > 0, "▲", IF([Revenue YoY %] < 0, "▼", "●")))
+		lineageTag: 3ad322b4-326b-494c-ae24-1ab7fb35d8d2
+
+	measure 'Revenue Share %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED()))
+		formatString: 0.0%
+		lineageTag: 2378048a-0087-4f06-afb5-e91c7369d06b
+
+	measure 'Hours Share %' = DIVIDE([Total Hours], CALCULATE([Total Hours], ALLSELECTED()))
+		formatString: 0.0%
+		lineageTag: e28c8774-e9d7-4643-948b-a887de4c5200
+
+	measure 'Top Department' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[department]), [Total Revenue], DESC), v_fact_services_analysis[department])
+		lineageTag: 1bb5ce7e-05e7-41f5-8132-4c490773af71
+
+	measure 'Top Country' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[country]), [Total Revenue], DESC), v_fact_services_analysis[country])
+		lineageTag: d7c76126-f2ae-4587-88c4-42f89dbc966f
+
+	measure 'Top Region' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[region]), [Total Revenue], DESC), v_fact_services_analysis[region])
+		lineageTag: 406af0c3-ff3f-4d16-a40c-05bf1bc5d95d
+
+	measure 'Top Client' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[client_name]), [Total Revenue], DESC), v_fact_services_analysis[client_name])
+		lineageTag: 43f80c02-f24e-4f62-b318-d6cf226ddd8e
+
+	measure 'Revenue MoM Text' =
+			
+			IF(ISBLANK([Revenue MoM %]), "", IF([Revenue MoM %] > 0, "▲ ", IF([Revenue MoM %] < 0, "▼ ", "● ")) & FORMAT(ABS([Revenue MoM %]), "0.0%") & " vs last month")
+		lineageTag: 008498fb-923d-4c46-90e0-efc524ba2420
+
+	measure 'MoM Color' = IF(ISBLANK([Revenue MoM %]), "#6B7280", IF([Revenue MoM %] > 0, "#16A34A", IF([Revenue MoM %] < 0, "#DC2626", "#6B7280")))
+		lineageTag: 64659473-5a60-423a-848b-4fd7da29324e
+
+	column Dummy
+		dataType: int64
+		isHidden
+		lineageTag: 6945e0de-2d62-49a2-ba14-13b4eb8d8aff
+		sourceColumn: Dummy
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+					Source = #table(type table [Dummy = Int64.Type], {})
+				in
+					Source
+

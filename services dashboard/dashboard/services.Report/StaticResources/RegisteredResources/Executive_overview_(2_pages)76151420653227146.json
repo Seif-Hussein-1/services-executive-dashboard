@@ -1,0 +1,13 @@
+{
+  "name": "Executive overview (2 pages)",
+  "dataColors": [
+    "#7C3AED",
+    "#EC4899",
+    "#F59E0B",
+    "#10B981",
+    "#3B82F6"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#26204A",
+  "tableAccent": "#7C3AED"
+}

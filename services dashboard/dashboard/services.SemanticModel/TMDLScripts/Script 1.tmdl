@@ -1,0 +1,73 @@
+createOrReplace
+
+	table _Measures
+
+		column Dummy
+			dataType: int64
+			isHidden
+			sourceColumn: Dummy
+
+		partition _Measures = m
+			mode: import
+			source =
+				let
+					Source = #table(type table [Dummy = Int64.Type], {})
+				in
+					Source
+
+		measure 'Total Revenue' = SUM(v_fact_services_analysis[total_revenue])
+			formatString: #,0
+
+		measure 'Total Hours' = SUM(v_fact_services_analysis[hours])
+			formatString: #,0
+
+		measure 'Total Services' = DISTINCTCOUNT(v_fact_services_analysis[service_id])
+			formatString: #,0
+
+		measure 'Active Clients' = DISTINCTCOUNT(v_fact_services_analysis[client_name])
+			formatString: #,0
+
+		measure 'Avg Hourly Rate' = DIVIDE([Total Revenue], [Total Hours])
+			formatString: #,0.00
+
+		measure 'Avg Revenue per Service' = DIVIDE([Total Revenue], [Total Services])
+			formatString: #,0.00
+
+		measure 'Avg Hours per Service' = DIVIDE([Total Hours], [Total Services])
+			formatString: #,0.0
+
+		measure 'Revenue per Client' = DIVIDE([Total Revenue], [Active Clients])
+			formatString: #,0
+
+		measure 'Revenue LM' = CALCULATE([Total Revenue], DATEADD('Calendar'[Date], -1, MONTH))
+			formatString: #,0
+
+		measure 'Revenue MoM %' = IF(HASONEVALUE('Calendar'[Month Number]), DIVIDE([Total Revenue] - [Revenue LM], [Revenue LM]), BLANK())
+			formatString: 0.0%
+
+		measure 'Revenue MoM Arrow' = IF(ISBLANK([Revenue MoM %]), "", IF([Revenue MoM %] > 0, "▲", IF([Revenue MoM %] < 0, "▼", "●")))
+
+		measure 'Revenue LY' = CALCULATE([Total Revenue], SAMEPERIODLASTYEAR('Calendar'[Date]))
+			formatString: #,0
+
+		measure 'Revenue YoY %' = DIVIDE([Total Revenue] - [Revenue LY], [Revenue LY])
+			formatString: 0.0%
+
+		measure 'Revenue YoY Arrow' = IF(ISBLANK([Revenue YoY %]), "", IF([Revenue YoY %] > 0, "▲", IF([Revenue YoY %] < 0, "▼", "●")))
+
+		measure 'Revenue YTD' = TOTALYTD([Total Revenue], 'Calendar'[Date])
+			formatString: #,0
+
+		measure 'Revenue Share %' = DIVIDE([Total Revenue], CALCULATE([Total Revenue], ALLSELECTED()))
+			formatString: 0.0%
+
+		measure 'Hours Share %' = DIVIDE([Total Hours], CALCULATE([Total Hours], ALLSELECTED()))
+			formatString: 0.0%
+
+		measure 'Top Department' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[department]), [Total Revenue], DESC), v_fact_services_analysis[department])
+
+		measure 'Top Country' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[country]), [Total Revenue], DESC), v_fact_services_analysis[country])
+
+		measure 'Top Region' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[region]), [Total Revenue], DESC), v_fact_services_analysis[region])
+
+		measure 'Top Client' = MAXX(TOPN(1, ALLSELECTED(v_fact_services_analysis[client_name]), [Total Revenue], DESC), v_fact_services_analysis[client_name])

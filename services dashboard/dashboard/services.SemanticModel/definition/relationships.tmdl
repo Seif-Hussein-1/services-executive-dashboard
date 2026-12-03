@@ -1,0 +1,4 @@
+relationship 13c11d91-dd78-06ec-480b-056cc99f8f3d
+	fromColumn: v_fact_services_analysis.service_date
+	toColumn: Calendar.Date
+
